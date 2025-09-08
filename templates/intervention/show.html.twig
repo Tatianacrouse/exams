@@ -1,0 +1,242 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de l'intervention {{ intervention.reference }} - GeScope{% endblock %}
+
+{% block body %}
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_intervention_index') }}"><i class="bi bi-arrow-left me-1"></i>Retour à la liste</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Détails #{{ intervention.reference }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    {# Affichage des messages flash #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type }} alert-dismissible fade show" role="alert">
+                <i class="bi {{ type == 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle' }} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center bg-light">
+                    <h2 class="h5 mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Détails de l'intervention
+                    </h2>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-{{ 
+                            intervention.status == 'en_attente' ? 'warning' : 
+                            (intervention.status == 'en_cours' ? 'info' : 
+                            (intervention.status == 'terminee' ? 'success' : 'danger')) 
+                        }} text-uppercase fs-6 fw-normal py-2 px-3">
+                            {{ intervention.status|replace({'_': ' ' }) }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold text-muted">Référence</div>
+                        <div class="col-md-8">
+                            <span class="badge bg-light text-dark border">{{ intervention.reference }}</span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold text-muted">Client</div>
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-1">
+                                <i class="bi bi-person me-2"></i>
+                                <strong>{{ intervention.clientFullName }}</strong>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="bi bi-geo-alt me-1"></i> {{ intervention.clientAddress }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold text-muted">Contact</div>
+                        <div class="col-md-8">
+                            <div class="mb-1">
+                                <i class="bi bi-telephone me-2"></i> 
+                                <a href="tel:{{ intervention.clientPhone }}" class="text-decoration-none">
+                                    {{ intervention.clientPhone }}
+                                </a>
+                            </div>
+                            {% if intervention.clientEmail %}
+                                <div>
+                                    <i class="bi bi-envelope me-2"></i> 
+                                    <a href="mailto:{{ intervention.clientEmail }}" class="text-decoration-none">
+                                        {{ intervention.clientEmail }}
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold text-muted">Date d'intervention</div>
+                        <div class="col-md-8">{{ intervention.interventionDate|date('d/m/Y H:i') }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Technicien :</div>
+                        <div class="col-md-8">{{ intervention.technician }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 fw-bold">Description :</div>
+                        <div class="col-md-8">
+                            <div class="border rounded p-3 bg-light">
+                                {{ intervention.description|nl2br }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <small class="text-muted">
+                                <i class="bi bi-calendar3 me-1"></i> Créée le {{ intervention.createdAt|date('d/m/Y à H:i') }}
+                            </small>
+                        </div>
+                        <div>
+                            <a href="{{ path('app_intervention_print', {'id': intervention.id}) }}" 
+                               class="btn btn-sm btn-outline-primary" 
+                               target="_blank">
+                                <i class="bi bi-printer me-1"></i> Imprimer
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h3 class="h5 mb-0"><i class="bi bi-activity me-2"></i>Actions</h3>
+                </div>
+                <div class="card-body">
+                    {% set nextStatuses = {
+                        'en_attente': ['en_cours', 'annulee'],
+                        'en_cours': ['terminee', 'annulee'],
+                        'terminee': [],
+                        'annulee': []
+                    } %}
+                    
+                    {% for status in nextStatuses[intervention.status] %}
+                        <form method="post" action="{{ path('app_intervention_update_status', {'id': intervention.id, 'status': status}) }}" class="mb-2">
+                            <input type="hidden" name="_token" value="{{ csrf_token('update-status' ~ intervention.id) }}">
+                            <button type="submit" class="btn btn-{{ 
+                                status == 'en_cours' ? 'primary' : 
+                                (status == 'terminee' ? 'success' : 'danger')
+                            }} w-100 text-start">
+                                <i class="bi {{ 
+                                    status == 'en_cours' ? 'bi-play-circle' : 
+                                    (status == 'terminee' ? 'bi-check-circle' : 'bi-x-circle')
+                                }} me-2"></i>
+                                Marquer comme {{ status|replace({'_': ' ' }) }}
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Aucune action disponible pour le statut actuel.
+                        </div>
+                    {% endfor %}
+                    
+                    <hr class="my-3">
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ path('app_intervention_edit', {'id': intervention.id}) }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-pencil me-2"></i>Modifier
+                        </a>
+                        <a href="{{ path('app_intervention_print', {'id': intervention.id}) }}" target="_blank" class="btn btn-outline-primary">
+                            <i class="bi bi-printer me-2"></i>Imprimer la fiche
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h3 class="h5 mb-0"><i class="bi bi-clock-history me-2"></i>Historique</h3>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Création de l'intervention</h6>
+                                <p class="text-muted small mb-0">
+                                    <i class="bi bi-calendar me-1"></i> {{ intervention.createdAt|date('d/m/Y H:i') }}
+                                </p>
+                            </div>
+                        </div>
+                        {% if intervention.updatedAt and intervention.updatedAt != intervention.createdAt %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">Dernière mise à jour</h6>
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-arrow-clockwise me-1"></i> {{ intervention.updatedAt|date('d/m/Y H:i') }}
+                                    </p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h3 class="h5 mb-0"><i class="bi bi-info-circle me-2"></i>Informations techniques</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-muted mb-2">Métadonnées</h6>
+                        <ul class="list-unstyled small">
+                            <li class="mb-1">
+                                <i class="bi bi-hash me-2"></i>
+                                <span class="text-muted">ID :</span> 
+                                <span class="fw-medium">{{ intervention.id }}</span>
+                            </li>
+                            <li class="mb-1">
+                                <i class="bi bi-calendar-plus me-2"></i>
+                                <span class="text-muted">Créée le :</span> 
+                                <span class="fw-medium">{{ intervention.createdAt|date('d/m/Y H:i') }}</span>
+                            </li>
+                            {% if intervention.updatedAt and intervention.updatedAt != intervention.createdAt %}
+                                <li class="mb-1">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>
+                                    <span class="text-muted">Dernière mise à jour :</span> 
+                                    <span class="fw-medium">{{ intervention.updatedAt|date('d/m/Y H:i') }}</span>
+                                </li>
+                            {% endif %}
+                        </ul>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Pour toute modification des informations client, veuillez contacter le service client.
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0">
+                            <i class="bi bi-telephone me-2 text-primary"></i>
+                            <a href="tel:0123456789" class="text-decoration-none">01 23 45 67 89</a>
+                        </li>
+                        <li class="list-group-item px-0">
+                            <i class="bi bi-envelope me-2 text-primary"></i>
+                            <a href="mailto:contact@gescope.fr" class="text-decoration-none">contact@gescope.fr</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle intervention - GeScope{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0"><i class="bi bi-plus-circle me-2"></i>Nouvelle demande d'intervention</h2>
+                </div>
+                <div class="card-body">
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                    
+                    <form method="post" class="needs-validation" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="client_first_name" class="form-label">Prénom du client <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="client_first_name" name="client_first_name" 
+                                       value="{{ app.request.request.get('client_first_name') }}" required
+                                       minlength="2" maxlength="100">
+                                <div class="invalid-feedback">
+                                    Le prénom doit contenir entre 2 et 100 caractères.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="client_name" class="form-label">Nom du client <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="client_name" name="client_name" 
+                                       value="{{ app.request.request.get('client_name') }}" required
+                                       minlength="2" maxlength="100">
+                                <div class="invalid-feedback">
+                                    Le nom doit contenir entre 2 et 100 caractères.
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label for="client_address" class="form-label">Adresse complète <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="client_address" name="client_address" rows="3" required
+                                          minlength="5" maxlength="500">{{ app.request.request.get('client_address') }}</textarea>
+                                <div class="invalid-feedback">
+                                    L'adresse doit contenir entre 5 et 500 caractères.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="client_phone" class="form-label">Téléphone <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                    <input type="tel" class="form-control" id="client_phone" name="client_phone" 
+                                           value="{{ app.request.request.get('client_phone') }}" required
+                                           pattern="[0-9]{10}" placeholder="0612345678"
+                                           aria-describedby="phoneHelp">
+                                </div>
+                                <div id="phoneHelp" class="form-text">Format : 10 chiffres (ex: 0612345678)</div>
+                                <div class="invalid-feedback">
+                                    Veuillez saisir un numéro de téléphone valide (10 chiffres).
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="client_email" class="form-label">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" class="form-control" id="client_email" name="client_email"
+                                           value="{{ app.request.request.get('client_email') }}"
+                                           maxlength="180"
+                                           aria-describedby="emailHelp">
+                                </div>
+                                <div id="emailHelp" class="form-text">Requis pour l'envoi de la facture</div>
+                                <div class="invalid-feedback">
+                                    Veuillez saisir une adresse email valide.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="intervention_date" class="form-label">Date et heure d'intervention <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+                                    <input type="datetime-local" class="form-control" id="intervention_date" 
+                                           name="intervention_date" required
+                                           value="{{ app.request.request.get('intervention_date') }}"
+                                           min="{{ 'now'|date('Y-m-d\TH:i') }}"
+                                           aria-describedby="dateHelp">
+                                </div>
+                                <div id="dateHelp" class="form-text">La date doit être dans le futur</div>
+                                <div class="invalid-feedback">
+                                    Veuillez sélectionner une date et une heure valides dans le futur.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="technician" class="form-label">Technicien assigné <span class="text-danger">*</span></label>
+                                <select class="form-select" id="technician" name="technician" required>
+                                    <option value="" disabled {% if not app.request.request.get('technician') %}selected{% endif %}>
+                                        Sélectionnez un technicien
+                                    </option>
+                                    {% for key, tech in technicians %}
+                                        <option value="{{ key }}" {% if app.request.request.get('technician') == key %}selected{% endif %}>
+                                            {{ tech }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">
+                                    Veuillez sélectionner un technicien.
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label for="description" class="form-label">Description détaillée de l'intervention <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="description" name="description" rows="5" required
+                                          minlength="10" maxlength="2000"
+                                          aria-describedby="descriptionHelp">{{ app.request.request.get('description') }}</textarea>
+                                <div id="descriptionHelp" class="form-text">Décrivez en détail la nature du problème ou de l'intervention (10 à 2000 caractères)</div>
+                                <div class="invalid-feedback">
+                                    La description doit contenir entre 10 et 2000 caractères.
+                                </div>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <div class="d-grid gap-2 d-md-flex justify-content-between">
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle me-1"></i> Tous les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.
+                                    </div>
+                                    <div>
+                                        <a href="{{ path('app_intervention_index') }}" class="btn btn-outline-secondary me-2">
+                                            <i class="bi bi-x-circle me-1"></i> Annuler
+                                        </a>
+                                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                                            <i class="bi bi-save me-1"></i> Enregistrer la demande
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Formatage automatique du numéro de téléphone
+            const phoneInput = document.getElementById('client_phone');
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function(e) {
+                    let phone = e.target.value.replace(/\D/g, '');
+                    if (phone.length > 10) {
+                        phone = phone.substring(0, 10);
+                    }
+                    e.target.value = phone;
+                });
+            }
+
+            // Configuration de la date minimale pour la date d'intervention
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            const minDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+            const dateInput = document.getElementById('intervention_date');
+            if (dateInput && !dateInput.value) {
+                dateInput.min = minDateTime;
+            }
+
+            // Gestion de la soumission du formulaire
+            const form = document.querySelector('form.needs-validation');
+            if (form) {
+                form.addEventListener('submit', function(event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    } else {
+                        // Désactiver le bouton de soumission pour éviter les doubles soumissions
+                        const submitBtn = document.getElementById('submitBtn');
+                        if (submitBtn) {
+                            submitBtn.disabled = true;
+                            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Enregistrement...';
+                        }
+                    }
+                    
+                    form.classList.add('was-validated');
+                }, false);
+            }
+
+            // Afficher les messages d'erreur personnalisés
+            const fields = document.querySelectorAll('.form-control, .form-select');
+            fields.forEach(field => {
+                field.addEventListener('invalid', function(e) {
+                    e.target.classList.add('is-invalid');
+                });
+                
+                field.addEventListener('input', function(e) {
+                    if (e.target.checkValidity()) {
+                        e.target.classList.remove('is-invalid');
+                        e.target.classList.add('is-valid');
+                    } else {
+                        e.target.classList.remove('is-valid');
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}
+{% endblock %}

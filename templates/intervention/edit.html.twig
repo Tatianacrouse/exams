@@ -1,0 +1,195 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier l'intervention {{ intervention.reference }} - GeScope{% endblock %}
+
+{% block body %}
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_intervention_index') }}"><i class="bi bi-arrow-left me-1"></i>Retour à la liste</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('app_intervention_show', {'id': intervention.id}) }}">Détails #{{ intervention.reference }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Modifier</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-light">
+            <h1 class="h4 mb-0">
+                <i class="bi bi-pencil-square me-2"></i>Modifier l'intervention #{{ intervention.reference }}
+            </h1>
+        </div>
+        <div class="card-body">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ type }} alert-dismissible fade show" role="alert">
+                        <i class="bi {{ type == 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle' }} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            <form method="post" class="needs-validation" novalidate>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="client_first_name" class="form-label">Prénom du client <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="client_first_name" name="client_first_name" 
+                               value="{{ form_data.client_first_name ?? intervention.clientFirstName }}" required
+                               minlength="2" maxlength="100">
+                        <div class="invalid-feedback">
+                            Le prénom est obligatoire et doit faire entre 2 et 100 caractères.
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="client_name" class="form-label">Nom du client <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="client_name" name="client_name" 
+                               value="{{ form_data.client_name ?? intervention.clientLastName }}" required
+                               minlength="2" maxlength="100">
+                        <div class="invalid-feedback">
+                            Le nom est obligatoire et doit faire entre 2 et 100 caractères.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="client_address" class="form-label">Adresse <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="client_address" name="client_address" rows="2" required
+                              minlength="5" maxlength="500">{{ form_data.client_address ?? intervention.clientAddress }}</textarea>
+                    <div class="invalid-feedback">
+                        L'adresse est obligatoire et doit faire entre 5 et 500 caractères.
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="client_phone" class="form-label">Téléphone <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input type="tel" class="form-control" id="client_phone" name="client_phone" 
+                                   value="{{ form_data.client_phone ?? intervention.clientPhone }}" required
+                                   pattern="[0-9]{10}">
+                        </div>
+                        <div class="form-text">Format : 10 chiffres (ex: 0612345678)</div>
+                        <div class="invalid-feedback">
+                            Le numéro de téléphone doit contenir 10 chiffres.
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="client_email" class="form-label">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="client_email" name="client_email" 
+                                   value="{{ form_data.client_email ?? intervention.clientEmail }}">
+                        </div>
+                        <div class="invalid-feedback">
+                            Veuillez entrer une adresse email valide.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="intervention_date" class="form-label">Date d'intervention <span class="text-danger">*</span></label>
+                        <input type="datetime-local" class="form-control" id="intervention_date" name="intervention_date" 
+                               value="{{ (form_data.intervention_date ?? intervention.interventionDate|date('Y-m-d\TH:i')) }}" required
+                               min="{{ 'now'|date('Y-m-d\TH:i') }}">
+                        <div class="invalid-feedback">
+                            La date d'intervention est obligatoire et doit être dans le futur.
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="technician" class="form-label">Technicien <span class="text-danger">*</span></label>
+                        <select class="form-select" id="technician" name="technician" required>
+                            <option value="" disabled {% if not (form_data.technician is defined or intervention.technician) %}selected{% endif %}>Sélectionner un technicien</option>
+                            {% for key, technician in technicians %}
+                                <option value="{{ key }}" {% if (form_data.technician is defined and form_data.technician == key) or (intervention.technician == key and not (form_data.technician is defined)) %}selected{% endif %}>
+                                    {{ technician }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="invalid-feedback">
+                            Veuillez sélectionner un technicien.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="description" name="description" rows="4" required
+                              minlength="10" maxlength="2000">{{ form_data.description ?? intervention.description }}</textarea>
+                    <div class="invalid-feedback">
+                        La description est obligatoire et doit faire entre 10 et 2000 caractères.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{{ path('app_intervention_show', {'id': intervention.id}) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i> Annuler
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2-circle me-1"></i> Enregistrer les modifications
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Désactiver la soumission du formulaire si des champs non valides
+        (function () {
+            'use strict'
+            
+            // Récupérer tous les formulaires auxquels nous voulons appliquer des styles de validation Bootstrap
+            var forms = document.querySelectorAll('.needs-validation')
+            
+            // Boucle sur les formulaires et empêcher la soumission
+            Array.prototype.slice.call(forms)
+                .forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                        }
+                        
+                        form.classList.add('was-validated')
+                    }, false)
+                })
+            
+            // Formater le numéro de téléphone au fur et à mesure de la saisie
+            const phoneInput = document.getElementById('client_phone');
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function(e) {
+                    // Ne garder que les chiffres
+                    let value = this.value.replace(/\D/g, '');
+                    
+                    // Limiter à 10 chiffres
+                    if (value.length > 10) {
+                        value = value.substring(0, 10);
+                    }
+                    
+                    // Mettre à jour la valeur du champ
+                    this.value = value;
+                });
+            }
+            
+            // Définir la date minimale pour le champ de date d'intervention
+            const dateInput = document.getElementById('intervention_date');
+            if (dateInput) {
+                const now = new Date();
+                // S'assurer que la date est au moins maintenant
+                dateInput.min = now.toISOString().slice(0, 16);
+                
+                // Si la date actuelle est dans le passé, la forcer à maintenant
+                if (new Date(dateInput.value) < now) {
+                    dateInput.value = now.toISOString().slice(0, 16);
+                }
+            }
+        })()
+    </script>
+{% endblock %}

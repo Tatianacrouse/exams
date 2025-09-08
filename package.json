@@ -1,0 +1,62 @@
+{
+  "name": "gescope-maintenance",
+  "version": "1.0.0",
+  "description": "Plateforme de gestion des interventions de maintenance à domicile",
+  "main": "webpack.config.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "dev-server": "encore dev-server",
+    "dev": "encore dev",
+    "watch": "encore dev --watch",
+    "build": "encore production --progress",
+    "lint": "eslint assets/js --ext .js,.jsx",
+    "lint:fix": "eslint assets/js --ext .js,.jsx --fix"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yourusername/gescope-maintenance.git"
+  },
+  "keywords": [
+    "maintenance",
+    "gestion",
+    "intervention",
+    "symfony",
+    "bootstrap"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/yourusername/gescope-maintenance/issues"
+  },
+  "homepage": "https://github.com/yourusername/gescope-maintenance#readme",
+  "devDependencies": {
+    "@babel/core": "^7.23.0",
+    "@babel/preset-env": "^7.22.20",
+    "@symfony/webpack-encore": "^4.0.0",
+    "babel-eslint": "^10.1.0",
+    "bootstrap": "^5.3.0",
+    "core-js": "^3.33.0",
+    "eslint": "^8.54.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-import": "^2.29.0",
+    "eslint-plugin-prettier": "^5.0.0",
+    "node-sass": "^9.0.0",
+    "postcss-loader": "^7.3.3",
+    "prettier": "^3.1.0",
+    "sass-loader": "^13.3.2",
+    "webpack-notifier": "^1.15.0"
+  },
+  "dependencies": {
+    "@popperjs/core": "^2.11.8",
+    "bootstrap-datepicker": "^1.9.0",
+    "bootstrap-datepicker-fr": "^1.0.2",
+    "bootstrap-icons": "^1.11.1",
+    "jquery": "^3.7.1"
+  },
+  "browserslist": [
+    "defaults",
+    "not IE 11"
+  ]
+}

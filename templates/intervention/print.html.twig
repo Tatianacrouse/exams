@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche d'intervention {{ intervention.reference }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #0d6efd;
+        }
+        .reference {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #0d6efd;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        .row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .col-md-4 {
+            width: 33.33%;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+        .col-md-8 {
+            width: 66.66%;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+        .status-en_attente { background-color: #ffc107; color: #000; }
+        .status-en_cours { background-color: #0d6efd; color: #fff; }
+        .status-terminee { background-color: #198754; color: #fff; }
+        .status-annulee { background-color: #dc3545; color: #fff; }
+        .description {
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            margin-top: 10px;
+            white-space: pre-line;
+        }
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            text-align: center;
+            color: #6c757d;
+        }
+        @page {
+            size: A4;
+            margin: 1cm;
+        }
+        @media print {
+            body {
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .section {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">GeScope Maintenance</div>
+        <div>123 Rue de la Maintenance, 75000 Paris</div>
+        <div>Tél: 01 23 45 67 89 | Email: contact@gescope.fr</div>
+        <div class="reference">FICHE D'INTERVENTION #{{ intervention.reference }}</div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Informations générales</div>
+        <div class="row">
+            <div class="col-md-4"><strong>Date de création :</strong></div>
+            <div class="col-md-8">{{ intervention.createdAt|date('d/m/Y H:i') }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-4"><strong>Date d'intervention :</strong></div>
+            <div class="col-md-8">{{ intervention.interventionDate|date('d/m/Y H:i') }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-4"><strong>Statut :</strong></div>
+            <div class="col-md-8">
+                <span class="status-badge status-{{ intervention.status }}">
+                    {{ intervention.status|replace({'_': ' ' })|title }}
+                </span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4"><strong>Technicien :</strong></div>
+            <div class="col-md-8">{{ intervention.technician }}</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Informations client</div>
+        <div class="row">
+            <div class="col-md-4"><strong>Nom complet :</strong></div>
+            <div class="col-md-8">{{ intervention.clientFullName }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-4"><strong>Adresse :</strong></div>
+            <div class="col-md-8">{{ intervention.clientAddress }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-4"><strong>Téléphone :</strong></div>
+            <div class="col-md-8">{{ intervention.clientPhone }}</div>
+        </div>
+        {% if intervention.clientEmail %}
+        <div class="row">
+            <div class="col-md-4"><strong>Email :</strong></div>
+            <div class="col-md-8">{{ intervention.clientEmail }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <div class="section-title">Description de l'intervention</div>
+        <div class="description">
+            {{ intervention.description|nl2br }}
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Observations techniques</div>
+        <div style="height: 150px; border: 1px solid #ddd; margin-top: 10px;"></div>
+    </div>
+
+    <div class="row" style="margin-top: 40px;">
+        <div class="col-md-6" style="text-align: center;">
+            <div style="border-top: 1px solid #000; width: 80%; margin: 0 auto; padding-top: 5px;">
+                Signature du technicien
+            </div>
+        </div>
+        <div class="col-md-6" style="text-align: center;">
+            <div style="border-top: 1px solid #000; width: 80%; margin: 0 auto; padding-top: 5px;">
+                Signature du client
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>GeScope - SIRET 123 456 789 00012 - APE 4321A - N° TVA FR 32 123456789</p>
+        <p>Document généré le {{ "now"|date("d/m/Y à H:i") }}</p>
+    </div>
+
+    <div class="no-print" style="text-align: center; margin-top: 30px;">
+        <button onclick="window.print()" class="btn btn-primary">Imprimer cette fiche</button>
+        <button onclick="window.close()" class="btn btn-secondary">Fermer</button>
+    </div>
+
+    <script>
+        // Auto-print when the page loads
+        window.onload = function() {
+            setTimeout(function() {
+                window.print();
+            }, 500);
+        };
+    </script>
+</body>
+</html>

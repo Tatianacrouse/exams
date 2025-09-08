@@ -1,0 +1,115 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des interventions - GeScope{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-list-ul me-2"></i>Liste des interventions</h1>
+        <a href="{{ path('app_intervention_new') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Nouvelle intervention
+        </a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-light">
+            <i class="bi bi-funnel me-1"></i> Filtres
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-5">
+                    <label for="technician" class="form-label">Technicien</label>
+                    <select name="technician" id="technician" class="form-select">
+                        <option value="">Tous les techniciens</option>
+                        {% for key, tech in technicians %}
+                            <option value="{{ key }}" {{ selectedTechnician == key ? 'selected' : '' }}>{{ tech }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label for="status" class="form-label">Statut</label>
+                    <select name="status" id="status" class="form-select">
+                        <option value="">Tous les statuts</option>
+                        {% for key, status in statuses %}
+                            <option value="{{ status }}" {{ selectedStatus == status ? 'selected' : '' }}>{{ key }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel me-1"></i> Filtrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if interventions is empty %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i> Aucune intervention trouvée avec les critères sélectionnés.
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Référence</th>
+                        <th>Client</th>
+                        <th>Date d'intervention</th>
+                        <th>Technicien</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for intervention in interventions %}
+                        <tr>
+                            <td>{{ intervention.reference }}</td>
+                            <td>{{ intervention.clientFullName }}</td>
+                            <td>{{ intervention.interventionDate|date('d/m/Y H:i') }}</td>
+                            <td>{{ intervention.technician }}</td>
+                            <td>
+                                <span class="status-badge status-{{ intervention.status }}">
+                                    {{ intervention.status|replace({'_': ' ' })|title }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group" role="group">
+                                    <a href="{{ path('app_intervention_show', {'id': intervention.id}) }}" 
+                                       class="btn btn-sm btn-outline-primary" 
+                                       data-bs-toggle="tooltip" 
+                                       title="Voir les détails">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_intervention_print', {'id': intervention.id}) }}" 
+                                       class="btn btn-sm btn-outline-secondary" 
+                                       target="_blank"
+                                       data-bs-toggle="tooltip" 
+                                       title="Imprimer la fiche">
+                                        <i class="bi bi-printer"></i>
+                                    </a>
+                                    {% if intervention.status == 'en_attente' %}
+                                        <form method="post" action="{{ path('app_intervention_update_status', {'id': intervention.id, 'status': 'en_cours'}) }}" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-success" 
+                                                    data-bs-toggle="tooltip" 
+                                                    title="Démarrer l'intervention">
+                                                <i class="bi bi-play-circle"></i>
+                                            </button>
+                                        </form>
+                                    {% elseif intervention.status == 'en_cours' %}
+                                        <form method="post" action="{{ path('app_intervention_update_status', {'id': intervention.id, 'status': 'terminee'}) }}" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-success" 
+                                                    data-bs-toggle="tooltip" 
+                                                    title="Terminer l'intervention">
+                                                <i class="bi bi-check2-circle"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}
